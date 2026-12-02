@@ -21,7 +21,7 @@ state = {
 }
 state_lock = threading.Lock()
 
-GEARS = ["P", "R", "N", "D", "L", "2", "3"]
+GEARS = ["P", "R", "N", "D"]
 
 
 # --- BACKGROUND HARDWARE & SERIAL WORKER THREAD ---
@@ -204,7 +204,7 @@ def serial_worker():
             y_int = int(angles[1] * 10)
             r_int = int(angles[2] * 10)
 
-            # --- PACK & SEND 13-BYTE BINARY PAYLOAD ---
+            # --- PACK & SEND 14-BYTE PACKET (0xAA Header + 13-Byte Payload) ---
             payload = struct.pack(
                 "<bbbbHhhhb",
                 lx,
@@ -217,7 +217,8 @@ def serial_worker():
                 r_int,
                 gear_idx,
             )
-            ser.write(payload)
+            packet = b'\xaa' + payload
+            ser.write(packet)
 
             # Update shared state for UI thread
             with state_lock:
